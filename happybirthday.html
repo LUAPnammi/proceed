@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+
+<style>
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* container */
+.container {
+    position: relative;
+    text-align: center;
+    padding: 40px;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    width: 500px;
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+p {
+    font-size: 24px;
+}
+
+/* button */
+button {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    padding: 15px 30px;
+    font-size: 20px;
+    background-color: green;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background-color: darkgreen;
+}
+
+/* balloons */
+.balloon {
+    position: fixed;
+    font-size: 80px;
+    animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-30px) rotate(3deg); }
+    100% { transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- BALLOONS -->
+<div class="balloon" style="top: 5%; left: 8%; font-size: 70px;">🎈</div>
+<div class="balloon" style="top: 12%; left: 22%; font-size: 85px;">🎈</div>
+<div class="balloon" style="top: 18%; right: 10%; font-size: 75px;">🎈</div>
+<div class="balloon" style="top: 8%; right: 25%; font-size: 90px;">🎈</div>
+
+<div class="balloon" style="top: 35%; left: 5%; font-size: 80px;">🎈</div>
+<div class="balloon" style="top: 45%; right: 8%; font-size: 85px;">🎈</div>
+<div class="balloon" style="top: 55%; left: 15%; font-size: 75px;">🎈</div>
+<div class="balloon" style="top: 60%; right: 20%; font-size: 80px;">🎈</div>
+
+<div class="balloon" style="bottom: 5%; left: 10%; font-size: 90px;">🎈</div>
+<div class="balloon" style="bottom: 8%; left: 30%; font-size: 75px;">🎈</div>
+<div class="balloon" style="bottom: 6%; right: 15%; font-size: 85px;">🎈</div>
+<div class="balloon" style="bottom: 10%; right: 30%; font-size: 70px;">🎈</div>
+
+<div class="balloon" style="top: 25%; left: 40%; font-size: 60px;">🎈</div>
+<div class="balloon" style="top: 70%; right: 40%; font-size: 65px;">🎈</div>
+
+<!-- MAIN -->
+<div class="container">
+    <h1>Happy Birthday!</h1>
+    <p>Wishing you a wonderful day filled with joy and laughter! 🎉</p>
+    <button id="myButton">Proceed</button>
+</div>
+
+<script>
+const proceedStages = [
+    { text: 'PROCEED', fontSize: 28, padding: '20px 40px', top: 'auto', left: '50%' },
+    { text: 'PROCEED.', fontSize: 32, padding: '22px 44px', top: '60%', left: '30%' },
+    { text: 'PROCEED..', fontSize: 30, padding: '20px 42px', top: '30%', left: '70%' },
+    { text: 'PROCEED...', fontSize: 34, padding: '22px 46px', top: '70%', left: '50%' },
+    { text: 'PROCEED....', fontSize: 38, padding: '24px 50px', top: '20%', left: '40%' },
+
+    // extra 3 inside movement stages
+    { text: 'PROCEED..', fontSize: 26, padding: '18px 36px', top: '50%', left: '20%' },
+    { text: 'PROCEED.', fontSize: 24, padding: '16px 34px', top: '25%', left: '60%' },
+    { text: 'PROCEED', fontSize: 22, padding: '14px 30px', top: '65%', left: '75%' }
+];
+
+const finalChain = [
+    { text: 'PROCE', size: 13 },
+    { text: 'PROC', size: 11 },
+    { text: 'PRO', size: 9 },
+    { text: 'PR', size: 7 },
+    { text: 'P', size: 6 }
+];
+
+let stage = 0;
+let finalStage = 0;
+
+const btn = document.getElementById('myButton');
+const title = document.querySelector('h1');
+
+function randomPos() {
+    return {
+        x: Math.random() * 80 + 10,
+        y: Math.random() * 80 + 10
+    };
+}
+
+btn.onclick = function() {
+
+    // normal stages
+    if (stage < proceedStages.length) {
+        const s = proceedStages[stage];
+
+        btn.textContent = s.text;
+        btn.style.fontSize = s.fontSize + 'px';
+        btn.style.padding = s.padding;
+
+        if (s.top !== 'auto') {
+            btn.style.top = s.top;
+            btn.style.bottom = 'auto';
+            btn.style.left = s.left;
+            btn.style.transform = 'translate(-50%, -50%)';
+        }
+
+        stage++;
+        return;
+    }
+
+    // switch to final mode
+    if (stage === proceedStages.length && finalStage === 0) {
+        btn.style.position = 'fixed';
+        title.textContent = 'HAHAHAHA';
+    }
+
+    // final shrinking escape chain
+    if (finalStage < finalChain.length) {
+        const f = finalChain[finalStage];
+        const pos = randomPos();
+
+        btn.textContent = f.text;
+        btn.style.fontSize = f.size + 'px';
+        btn.style.padding = '6px 12px';
+
+        btn.style.left = pos.x + '%';
+        btn.style.top = pos.y + '%';
+        btn.style.transform = 'translate(-50%, -50%)';
+
+        finalStage++;
+    }
+};
+</script>
+
+</body>
+</html>
