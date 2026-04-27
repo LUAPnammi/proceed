@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+
+<style>
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.body-container {
+    opacity: 0;
+    animation: simpleFadeIn 1s ease-out forwards;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes simpleFadeIn { to { opacity: 1; } }
+
+.container {
+    position: relative;
+    text-align: center;
+    padding: 40px;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    width: 600px;
+    height: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 10;
+}
+
+h1 { font-size: 48px; margin-bottom: 20px; color: #333; z-index: 5; }
+p { font-size: 24px; transition: opacity 0.5s ease; }
+
+/* --- PC SPECIFIC SCROLL SIZING --- */
+.scroll-container.unrolling { 
+    width: 450px; 
+    height: 350px; 
+    bottom: 40px; 
+}
+
+/* --- MOBILE OPTIMIZATION --- */
+@media screen and (max-width: 600px) {
+    .container { 
+        width: 90%; 
+        height: 450px; 
+        padding: 20px;
+    }
+    h1 { font-size: 32px; }
+    p { font-size: 18px; }
+    
+    .scroll-container.unrolling { 
+        width: 280px !important; 
+        height: 320px !important; 
+        bottom: 50px !important;
+    }
+    #personalMessage { font-size: 16px !important; }
+    .signature { font-size: 15px !important; }
+    .balloon { font-size: 50px !important; }
+}
+
+button {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    padding: 15px 30px; font-size: 20px;
+    background-color: #28a745; color: white; border: none; border-radius: 5px;
+    cursor: pointer; transition: all 0.3s ease; z-index: 20;
+}
+
+.balloon {
+    position: fixed; font-size: 80px;
+    animation: float 4s ease-in-out infinite; z-index: -1;
+}
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-30px) rotate(3deg); }
+    100% { transform: translateY(0); }
+}
+
+.answer-btn { position: static; margin: 10px; font-size: 18px; padding: 10px 20px; z-index: 10;}
+.cake { font-size: 80px; margin-top: 10px; animation: pop 0.5s ease; z-index: 10;}
+.wish-btn { margin-top: 15px; padding: 12px 24px; font-size: 18px; background-color: #ff4d6d; color: white; border: none; border-radius: 8px; cursor: pointer; z-index: 10;}
+
+/* --- ENVELOPE & SCROLL --- */
+.envelope-wrapper { position: relative; cursor: pointer; margin-top: 20px; display: none; z-index: 10;}
+.envelope { position: relative; width: 200px; height: 120px; background: #f9d976; border-radius: 0 0 5px 5px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 2;}
+.envelope::before { content: ""; position: absolute; top: 0; z-index: 3; border-top: 60px solid #f9d976; border-left: 100px solid transparent; border-right: 100px solid transparent; transform-origin: top; transition: all 0.5s ease-in-out; }
+.envelope::after { content: ""; position: absolute; z-index: 2; width: 0; height: 0; border-top: 60px solid transparent; border-right: 100px solid #f4c042; border-bottom: 60px solid #f4c042; border-left: 100px solid #f4c042; border-radius: 0 0 5px 5px; }
+
+.scroll-container {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: 180px; height: 60px;
+    transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1; overflow: hidden;
+}
+
+.scroll-body {
+    width: 100%; height: 100%; background: #fdf6e3;
+    border: 1px solid #e1d2ac; position: relative;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; 
+    justify-content: space-between;
+    overflow-y: auto;
+}
+
+.scroll-body::before, .scroll-body::after {
+    content: ''; position: absolute; left: -5%; width: 110%; height: 12px;
+    background: #8b5a2b; border-radius: 10px; z-index: 10;
+}
+.scroll-body::before { top: 0; }
+.scroll-body::after { bottom: 0; }
+
+#personalMessage { 
+    font-size: 20px; line-height: 1.4; color: #444; padding: 40px 25px 10px 25px;
+    white-space: pre-wrap; margin: 0; opacity: 0; transition: opacity 1s ease 0.8s;
+    text-align: left;
+}
+
+.signature {
+    font-size: 18px; color: #444; padding: 0 25px 40px 25px;
+    text-align: left; opacity: 0; transition: opacity 1s ease 1s;
+}
+
+/* UNROLLING STATE */
+.envelope-wrapper.open .envelope::before { transform: rotateX(180deg); z-index: 0; }
+.envelope-wrapper.open .scroll-container { bottom: 100px; z-index: 4; }
+.scroll-container.unrolling .heart-seal { opacity: 0; pointer-events: none; }
+.scroll-container.unrolling #personalMessage, 
+.scroll-container.unrolling .signature { opacity: 1; }
+
+/* --- BLACKOUT --- */
+#finalBlackout {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: black; display: none; flex-direction: column;
+    justify-content: center; align-items: center; opacity: 0;
+    transition: opacity 3s ease; z-index: 1000;
+}
+#finalHeart { font-size: 180px; color: red; animation: finalPulse 1.5s infinite ease-in-out; }
+#forYouText {
+    font-size: 42px; color: white; margin-top: 30px;
+    font-weight: bold; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+@keyframes finalPulse {
+    0% { transform: scale(1); filter: drop-shadow(0 0 10px red); }
+    50% { transform: scale(1.2); filter: drop-shadow(0 0 40px red); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 10px red); }
+}
+
+#gardenBloomSky { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #FF9A9E 0%, #FAD0C4 100%); opacity: 0; transition: opacity 2s ease; z-index: -1; display: none; }
+.garden-rose { position: absolute; font-size: 24px; color: white; user-select: none; z-index: -1; animation: riseAndRotate 12s linear forwards; opacity: 0.8; }
+@keyframes riseAndRotate { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0.8; } 100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; } }
+#flowerEndingArea { margin-top: 10px; opacity: 0; transition: opacity 0.8s ease; display: none; flex-direction: column; align-items: center; z-index: 100; }
+#theFlower { font-size: 50px; cursor: pointer; background: none; border: none; transition: transform 0.3s ease; padding: 0; }
+#pressMeSign { font-size: 14px; color: #e63950; margin-top: 5px; font-weight: bold; font-style: italic; }
+.heart-seal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 45px; height: 45px; background-color: #bd2130; border-radius: 50%; z-index: 11; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; transition: opacity 0.4s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+</style>
+</head>
+
+<body>
+<div id="gardenBloomSky"></div>
+<div id="finalBlackout">
+    <div id="finalHeart">❤️</div>
+    <div id="forYouText">HAPPY HAPPY BIRTHDAY</div>
+</div>
+
+<div class="body-container">
+    <div class="balloon" style="top: 5%; left: 5%;">🎈</div>
+    <div class="balloon" style="top: 15%; left: 20%;">🎈</div>
+    <div class="balloon" style="top: 10%; right: 10%;">🎈</div>
+    <div class="balloon" style="top: 25%; right: 25%;">🎈</div>
+    <div class="balloon" style="bottom: 10%; left: 10%;">🎈</div>
+    <div class="balloon" style="bottom: 20%; left: 25%;">🎈</div>
+    <div class="balloon" style="bottom: 15%; right: 5%;">🎈</div>
+    <div class="balloon" style="bottom: 5%; right: 20%;">🎈</div>
+
+    <div class="container">
+        <h1 id="mainTitle">Happy Birthday!</h1>
+        <p id="wishText">Wishing you a wonderful day! 🎉</p>
+        <button id="myButton">Proceed</button>
+
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope"></div>
+            <div class="scroll-container" id="scrollContainer">
+                <div class="heart-seal" id="heartSeal">❤</div>
+                <div class="scroll-body">
+                    <p id="personalMessage">OYY HAPPY BIRTHDAYYY HAHAHA
+sana masaya birthdayy mo, and more birthdayss to come, always take care of yourself para safee HAHAHA, yunn lang Happy Birthday ulit.</p>
+                    <div class="signature">sincerely, <br> alam mo na</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="flowerEndingArea">
+            <button id="theFlower">🌹</button>
+            <div id="pressMeSign">PRESS ME IF DONE</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const proceedStages = [
+    { text: 'PROCEED', fontSize: 24, padding: '15px 30px', top: 'auto', left: '50%' },
+    { text: 'PROCEED.', fontSize: 24, padding: '15px 30px', top: '60%', left: '30%' },
+    { text: 'PROCEED..', fontSize: 24, padding: '15px 30px', top: '30%', left: '70%' },
+    { text: 'PROCEED...', fontSize: 24, padding: '15px 30px', top: '70%', left: '50%' },
+    { text: 'PROCEED....', fontSize: 24, padding: '15px 30px', top: '20%', left: '40%' },
+    { text: 'PROCEED..', fontSize: 24, padding: '15px 30px', top: '50%', left: '20%' },
+    { text: 'PROCEED.', fontSize: 24, padding: '15px 30px', top: '25%', left: '60%' },
+    { text: 'PROCEED', fontSize: 24, padding: '15px 30px', top: '65%', left: '75%' }
+];
+const finalChain = [
+    { text: 'PROCE', size: 13 }, { text: 'PROC', size: 11 }, { text: 'PRO', size: 9 }, { text: 'PR', size: 7 }, { text: 'P', size: 6 }
+];
+let stage = 0; let finalStage = 0; let extraStage = 0; let questionStage = false;
+
+const btn = document.getElementById('myButton'); 
+const title = document.getElementById('mainTitle'); 
+const wishText = document.getElementById('wishText'); 
+const container = document.querySelector('.container'); 
+const envelopeWrapper = document.getElementById('envelopeWrapper');
+const scrollContainer = document.getElementById('scrollContainer');
+const heartSeal = document.getElementById('heartSeal');
+const flowerArea = document.getElementById('flowerEndingArea');
+const theFlower = document.getElementById('theFlower');
+const gardenSky = document.getElementById('gardenBloomSky');
+
+function randomPos() { return { x: Math.random() * 70 + 15, y: Math.random() * 70 + 15 }; }
+function fadeWish() { if (!wishText) return; let opacity = parseFloat(wishText.style.opacity || 1); wishText.style.opacity = opacity - 0.1; if (opacity <= 0) { wishText.style.display = "none"; } }
+
+btn.onclick = function() {
+    if (stage < proceedStages.length) {
+        const s = proceedStages[stage];
+        btn.textContent = s.text; btn.style.fontSize = s.fontSize + 'px'; btn.style.padding = s.padding;
+        fadeWish();
+        if (s.top !== 'auto') {
+            btn.style.top = s.top; btn.style.bottom = 'auto'; btn.style.left = s.left;
+            btn.style.transform = 'translate(-50%, -50%)';
+        }
+        stage++; return;
+    }
+    if (stage === proceedStages.length && finalStage === 0) { btn.style.position = 'fixed'; title.textContent = 'HAHAHAHA'; }
+    
+    if (finalStage < finalChain.length) {
+        const f = finalChain[finalStage]; const pos = randomPos();
+        btn.textContent = f.text; 
+        btn.style.fontSize = Math.max(f.size, 18) + 'px';
+        btn.style.padding = '10px 20px';
+        btn.style.left = pos.x + '%'; btn.style.top = pos.y + '%';
+        finalStage++; return;
+    }
+    if (finalStage === finalChain.length) {
+        btn.style.position = 'absolute'; btn.textContent = "PINDOTTT"; 
+        btn.style.fontSize = "22px"; btn.style.padding = "15px 30px";
+        btn.style.bottom = "10px"; btn.style.left = "50%"; btn.style.transform = "translateX(-50%)";
+        title.textContent = "Malapit na pramis"; finalStage++; return;
+    }
+    if (finalStage > finalChain.length && extraStage === 0) { 
+        btn.textContent = "PINDOTTTT"; 
+        btn.style.fontSize = "22px"; btn.style.padding = "15px 30px";
+        title.textContent = "Ayann naa"; extraStage++; return; 
+    }
+    if (extraStage > 0 && !questionStage) {
+        questionStage = true; btn.remove(); wishText.style.display = "none"; title.textContent = "How’re you today?";
+        const goodBtn = document.createElement("button"); goodBtn.textContent = "Good"; goodBtn.className = "answer-btn";
+        const badBtn = document.createElement("button"); badBtn.textContent = "Bad"; badBtn.className = "answer-btn";
+        container.appendChild(goodBtn); container.appendChild(badBtn);
+
+        const moveBadButton = () => {
+            const x = Math.random() * (container.offsetWidth - 100); const y = Math.random() * (container.offsetHeight - 50);
+            badBtn.style.position = "absolute"; badBtn.style.left = x + "px"; badBtn.style.top = y + "px";
+        };
+
+        badBtn.onmouseover = moveBadButton;
+        badBtn.ontouchstart = (e) => { e.preventDefault(); moveBadButton(); };
+
+        goodBtn.onclick = () => {
+            title.textContent = "Yay! I'm glad 💚"; goodBtn.remove(); badBtn.remove();
+            const cake = document.createElement("div"); cake.className = "cake"; cake.textContent = "🎂"; container.appendChild(cake);
+            setTimeout(() => {
+                const wishBtn = document.createElement("button"); wishBtn.className = "wish-btn"; wishBtn.textContent = "Make a wish"; container.appendChild(wishBtn);
+                wishBtn.onclick = () => {
+                    title.textContent = "Close your eyes ✨"; wishBtn.remove();
+                    setTimeout(() => {
+                        cake.textContent = "🎂✨"; title.textContent = "Wish sent 💖";
+                        setTimeout(() => { cake.style.display = "none"; envelopeWrapper.style.display = "block"; title.textContent = "You have a letter! ✉️"; }, 1500);
+                    }, 2000);
+                };
+            }, 800);
+        };
+        badBtn.onclick = () => { title.textContent = "HAHA NAHULE"; };
+    }
+};
+
+function startBlooming() {
+    title.textContent = "Bloom. ✨";
+    gardenSky.style.display = "block";
+    setTimeout(() => gardenSky.style.opacity = "1", 50);
+    document.querySelectorAll('.balloon').forEach(b => b.remove());
+    function spawnRose() {
+        const rose = document.createElement('div');
+        rose.className = 'garden-rose'; rose.textContent = '🌹';
+        rose.style.left = (Math.random() * 100) + 'vw';
+        document.body.appendChild(rose);
+        rose.addEventListener('animationend', () => rose.remove());
+    }
+    for (let i = 0; i < 30; i++) spawnRose();
+    setInterval(spawnRose, 300);
+    setTimeout(() => { flowerArea.style.display = "flex"; setTimeout(() => flowerArea.style.opacity = "1", 100); }, 2500);
+}
+
+envelopeWrapper.onclick = function() { if (!this.classList.contains('open')) { this.classList.add('open'); } };
+heartSeal.onclick = function(e) { e.stopPropagation(); scrollContainer.classList.add('unrolling'); startBlooming(); };
+theFlower.onclick = function() {
+    container.style.opacity = "0"; gardenSky.style.opacity = "0";
+    setTimeout(() => {
+        container.style.display = "none";
+        const blackout = document.getElementById('finalBlackout');
+        blackout.style.display = "flex";
+        setTimeout(() => blackout.style.opacity = "1", 50);
+    }, 2000);
+};
+</script>
+</body>
+</html>
